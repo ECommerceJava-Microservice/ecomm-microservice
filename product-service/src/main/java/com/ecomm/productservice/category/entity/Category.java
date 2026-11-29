@@ -43,9 +43,10 @@ public class Category {
     @Column(nullable = false, length = 500)
     private String path;
 
-    @Column(updatable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
 
     @PrePersist

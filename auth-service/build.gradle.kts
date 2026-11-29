@@ -23,6 +23,9 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springframework.boot:spring-boot-starter-kafka")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.flywaydb:flyway-database-postgresql")
+
     implementation("com.bucket4j:bucket4j_jdk17-core:8.19.0")
     implementation("io.jsonwebtoken:jjwt-api:0.12.6")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.13")

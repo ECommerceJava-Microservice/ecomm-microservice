@@ -136,7 +136,7 @@ Done:
 
 Planned:
 
-- [ ] Flyway database migrations (currently `ddl-auto: update`)
+- [x] Flyway database migrations (Hibernate runs with `ddl-auto: validate`)
 - [ ] Automated tests (JUnit, Mockito, Testcontainers including Kafka)
 - [ ] GitHub Actions CI
 - [ ] Dockerfiles for all services
