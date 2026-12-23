@@ -9,7 +9,14 @@ public class PasswordMatchesValidator implements ConstraintValidator<PasswordMat
     @Override
     public boolean isValid(Object obj, ConstraintValidatorContext context) {
         SignupRequest user = (SignupRequest) obj;
-        return user.password() != null && user.password().equals(user.confirmPassword());
+        boolean matches = user.password() != null && user.password().equals(user.confirmPassword());
+        if (!matches) {
+            context.disableDefaultConstraintViolation();
+            context.buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate())
+                    .addPropertyNode("confirmPassword")
+                    .addConstraintViolation();
+        }
+        return matches;
     }
 }
 
