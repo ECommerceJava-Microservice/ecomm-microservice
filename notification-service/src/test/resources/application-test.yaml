@@ -1,0 +1,11 @@
+spring:
+
+  mail:
+    host: localhost
+    port: 1025
+
+app:
+  mail:
+    from: no-reply@example.com
+  frontend:
+    reset-password-url: http://localhost:3000/reset-password
