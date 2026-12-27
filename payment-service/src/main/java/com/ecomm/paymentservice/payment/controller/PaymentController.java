@@ -2,6 +2,7 @@ package com.ecomm.paymentservice.payment.controller;
 
 import com.ecomm.paymentservice.common.response.ApiResponse;
 import com.ecomm.paymentservice.common.response.PageResponse;
+import com.ecomm.paymentservice.payment.dto.request.PaymentPageRequest;
 import com.ecomm.paymentservice.payment.dto.request.PaymentRequest;
 import com.ecomm.paymentservice.payment.dto.response.PaymentIntentResponse;
 import com.ecomm.paymentservice.payment.dto.response.PaymentResponse;
@@ -57,9 +58,8 @@ public class PaymentController {
     @GetMapping("/all")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<PageResponse<PaymentResponse>>> getAllPayments(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @Valid PaymentPageRequest pageRequest) {
         return ResponseEntity.ok(paymentService.getAllPayments(
-                PageRequest.of(page, size, Sort.by("createdAt").descending())));
+                PageRequest.of(pageRequest.pageNumber(), pageRequest.pageSize(), Sort.by("createdAt").descending())));
     }
 }
