@@ -69,6 +69,7 @@ public class CategoryServiceImpl implements CategoryService {
         categoryMapper.updateEntity(categoryRequest, category);
 
         if (categoryRequest.parentId() == null) {
+            category.setParentId(null);
             category.setPath(category.getCategoryId() + "/");
         } else {
             Category parent = categoryRepository.findById(categoryRequest.parentId())

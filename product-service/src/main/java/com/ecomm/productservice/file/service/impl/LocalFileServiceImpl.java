@@ -12,7 +12,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -20,19 +20,17 @@ import java.util.UUID;
 @ConditionalOnProperty(name = "file.storage.provider", havingValue = "local")
 public class LocalFileServiceImpl implements FileService {
 
-    private static final List<String> ALLOWED_TYPES = List.of("image/jpeg", "image/png", "image/webp");
+    private static final Map<String, String> EXTENSIONS = Map.of(
+            "image/jpeg", ".jpg",
+            "image/png", ".png",
+            "image/webp", ".webp");
+
     private static final long MAX_SIZE = 5 * 1024 * 1024;
 
     @Override
     public FileResponse uploadImage(String path, MultipartFile file) {
         validateFile(file);
-        String originalFileName = file.getOriginalFilename();
-        if (originalFileName == null || originalFileName.isBlank()) {
-            throw new RuntimeException("Faylın adı oxuna bilmədi");
-        }
-
-        String fileName = UUID.randomUUID().toString()
-                .concat(originalFileName.substring(originalFileName.lastIndexOf(".")));
+        String fileName = UUID.randomUUID() + EXTENSIONS.get(file.getContentType());
         try {
             File folder = new File(path);
             if (!folder.exists() && !folder.mkdirs()) {
@@ -63,7 +61,7 @@ public class LocalFileServiceImpl implements FileService {
         if (file.isEmpty()) {
             throw new InvalidFileException("Fayl boşdur");
         }
-        if (file.getContentType() == null || !ALLOWED_TYPES.contains(file.getContentType())) {
+        if (file.getContentType() == null || !EXTENSIONS.containsKey(file.getContentType())) {
             throw new InvalidFileException("Yalnız JPEG, PNG və WebP formatları qəbul edilir");
         }
         if (file.getSize() > MAX_SIZE) {
