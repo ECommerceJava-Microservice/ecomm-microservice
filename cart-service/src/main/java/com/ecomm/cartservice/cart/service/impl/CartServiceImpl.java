@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -43,20 +44,21 @@ public class CartServiceImpl implements CartService {
     public ApiResponse<CartResponse> addItem(CartItemRequest cartItemRequest) {
         Cart cart = getOrCreateCart(SecurityUtils.getCurrentUserId());
         ProductInfo product = findProduct(cartItemRequest.productId());
-        validateStock(product, cartItemRequest.quantity());
+        Optional<CartItem> existingItem = cartItemRepository.findByCartAndProductId(cart, cartItemRequest.productId());
+        int quantityInCart = existingItem.map(CartItem::getQuantity).orElse(0);
+        validateStock(product, quantityInCart + cartItemRequest.quantity());
 
-        cartItemRepository.findByCartAndProductId(cart, cartItemRequest.productId())
-                .ifPresentOrElse(existing -> {
-                            existing.setQuantity(existing.getQuantity() + cartItemRequest.quantity());
-                            existing.calculateSubTotal();
-                        },
-                        () -> cart.addItem(CartItem.builder()
-                                .cart(cart)
-                                .productId(cartItemRequest.productId())
-                                .quantity(cartItemRequest.quantity())
-                                .price(product.price())
-                                .build())
-                );
+        existingItem.ifPresentOrElse(existing -> {
+                    existing.setQuantity(existing.getQuantity() + cartItemRequest.quantity());
+                    existing.calculateSubTotal();
+                },
+                () -> cart.addItem(CartItem.builder()
+                        .cart(cart)
+                        .productId(cartItemRequest.productId())
+                        .quantity(cartItemRequest.quantity())
+                        .price(product.price())
+                        .build())
+        );
         cart.updateTotalAmount();
         return ApiResponse.success(mapToResponse(cartRepository.save(cart)), "Məhsul səbətə əlavə edildi");
     }
