@@ -7,6 +7,8 @@ import org.springframework.context.annotation.Bean;
 import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import java.time.Duration;
+
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
 
@@ -19,6 +21,8 @@ public class TestcontainersConfiguration {
     @Bean
     @ServiceConnection
     KafkaContainer kafkaContainer() {
-        return new KafkaContainer("apache/kafka:4.4.0");
+        return new KafkaContainer("apache/kafka:4.4.0")
+                .withStartupTimeout(Duration.ofMinutes(3))
+                .withEnv("KAFKA_HEAP_OPTS", "-Xms256m -Xmx512m");
     }
 }
